@@ -1,8 +1,3 @@
-# index.py
-
-# ========================
-# Author Class
-# ========================
 class Author:
     def __init__(self, name):
         if not isinstance(name, str) or len(name) == 0:
@@ -12,7 +7,11 @@ class Author:
 
     @property
     def name(self):
-        return self._name  # read-only
+        return self._name
+
+    @name.setter
+    def name(self, value):
+        raise AttributeError("Cannot change name after instantiation")
 
     def articles(self):
         return self._articles
@@ -21,9 +20,7 @@ class Author:
         return list({article.magazine for article in self._articles})
 
     def add_article(self, magazine, title):
-        article = Article(self, magazine, title)
-        self._articles.append(article)
-        return article
+        return Article(self, magazine, title)  
 
     def topic_areas(self):
         if not self._articles:
@@ -31,9 +28,6 @@ class Author:
         return list({article.magazine.category for article in self._articles})
 
 
-# ========================
-# Magazine Class
-# ========================
 class Magazine:
     _all = []
 
@@ -86,10 +80,9 @@ class Magazine:
         return max(cls._all, key=lambda m: len(m._articles))
 
 
-# ========================
-# Article Class
-# ========================
 class Article:
+    all = []
+
     def __init__(self, author, magazine, title):
         if not isinstance(author, Author):
             raise Exception("Author must be an Author instance")
@@ -105,10 +98,15 @@ class Article:
         # link relationships
         author.articles().append(self)
         magazine.articles().append(self)
+        Article.all.append(self)
 
     @property
     def title(self):
         return self._title
+
+    @title.setter
+    def title(self, value):
+        raise AttributeError("Cannot change title after instantiation")
 
     @property
     def author(self):
@@ -116,6 +114,8 @@ class Article:
 
     @author.setter
     def author(self, value):
+        if not isinstance(value, Author):
+            raise Exception("Author must be an Author instance")
         self._author = value
 
     @property
@@ -124,12 +124,11 @@ class Article:
 
     @magazine.setter
     def magazine(self, value):
+        if not isinstance(value, Magazine):
+            raise Exception("Magazine must be a Magazine instance")
         self._magazine = value
 
 
-# ========================
-# Debug / Testing
-# ========================
 if __name__ == "__main__":
     a1 = Author("Hafifa Hussein")
     a2 = Author("Ayub Adan")
@@ -149,4 +148,4 @@ if __name__ == "__main__":
     print("Contributors to TechLife:", [a.name for a in m1.contributors()])
     print("Article Titles in TechLife:", m1.article_titles())
     print("Contributing Authors in TechLife:", [a.name for a in m1.contributing_authors() or []])
-    print("Top Publisher:", Magazine.top_publisher().name)
+    print("Top Publisher:", Magazine.top_publisher())
